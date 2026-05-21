@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>BharatCart Analytics | Indian E-Commerce Big Data Dashboard</title>
+  <meta name="description" content="Customer Purchase Behavior Analysis for Indian E-Commerce — powered by Apache Spark. Real-time insights on sales, geography, payments, and AI predictions."/>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"/>
+</head>
+<body>
+
+<!-- ═══════════ SIDEBAR ═══════════ -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-icon">🛒</div>
+    <div>
+      <span class="logo-text">BharatCart</span>
+      <span class="logo-sub">Analytics</span>
+    </div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <a href="#overview"   class="nav-item active" id="nav-overview">  <span class="nav-icon">📊</span><span>Overview</span></a>
+    <a href="#sales"      class="nav-item"         id="nav-sales">    <span class="nav-icon">📈</span><span>Sales Trends</span></a>
+    <a href="#geography"  class="nav-item"         id="nav-geography"><span class="nav-icon">🗺️</span><span>Geography</span></a>
+    <a href="#payments"   class="nav-item"         id="nav-payments"> <span class="nav-icon">💳</span><span>Payments</span></a>
+    <a href="#categories" class="nav-item"         id="nav-categories"><span class="nav-icon">🏷️</span><span>Categories</span></a>
+    <a href="#customers"  class="nav-item"         id="nav-customers"><span class="nav-icon">👥</span><span>Customers</span></a>
+    <a href="#spark"      class="nav-item"         id="nav-spark">    <span class="nav-icon">⚡</span><span>Spark Pipeline</span></a>
+  </nav>
+
+  <div class="sidebar-badge">
+    <div class="badge-dot"></div>
+    <span>Spark 3.x · Live</span>
+  </div>
+</aside>
+
+<!-- ═══════════ MAIN ═══════════ -->
+<main class="main-content" id="main">
+
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="hamburger" id="hamburgerBtn" aria-label="Toggle sidebar">
+        <span></span><span></span><span></span>
+      </button>
+      <div class="page-title">
+        <h1>Indian E-Commerce Analytics</h1>
+        <p>Customer Purchase Behavior · Apache Spark Big Data</p>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <div class="topbar-dataset-badge">🇮🇳 15,500 Records</div>
+      <div class="refresh-btn" id="refreshBtn" title="Refresh">
+        <span class="refresh-icon">↻</span><span>Refresh</span>
+      </div>
+      <div class="live-badge"><span class="pulse"></span>Live</div>
+    </div>
+  </header>
+
+  <!-- ─── OVERVIEW ─── -->
+  <section class="section" id="overview">
+    <div class="section-header">
+      <h2>📊 Overview</h2>
+      <span class="section-sub">Key Performance Indicators · Indian Market</span>
+    </div>
+    <div class="kpi-grid">
+      <div class="kpi-card kpi-saffron">
+        <div class="kpi-icon">💰</div>
+        <div class="kpi-body">
+          <div class="kpi-value" id="val-revenue">—</div>
+          <div class="kpi-label">Total Revenue</div>
+        </div>
+        <div class="kpi-trend up">↑ India Market</div>
+      </div>
+      <div class="kpi-card kpi-blue">
+        <div class="kpi-icon">🛒</div>
+        <div class="kpi-body">
+          <div class="kpi-value" id="val-txns">—</div>
+          <div class="kpi-label">Total Transactions</div>
+        </div>
+        <div class="kpi-trend up">↑ Growing Fast</div>
+      </div>
+      <div class="kpi-card kpi-green">
+        <div class="kpi-icon">📦</div>
+        <div class="kpi-body">
+          <div class="kpi-value" id="val-aov">—</div>
+          <div class="kpi-label">Avg Order Value</div>
+        </div>
+        <div class="kpi-trend up">↑ Per Customer</div>
+      </div>
+      <div class="kpi-card kpi-purple">
+        <div class="kpi-icon">🏙️</div>
+        <div class="kpi-body">
+          <div class="kpi-value" id="val-city">—</div>
+          <div class="kpi-label">Top City</div>
+        </div>
+        <div class="kpi-trend neutral">🌟 #1 Market</div>
+      </div>
+      <div class="kpi-card kpi-teal">
+        <div class="kpi-icon">📱</div>
+        <div class="kpi-body">
+          <div class="kpi-value" id="val-payment">—</div>
+          <div class="kpi-label">Top Payment Method</div>
+        </div>
+        <div class="kpi-trend neutral">Most Used</div>
+      </div>
+      <div class="kpi-card kpi-rose">
+        <div class="kpi-icon">🏷️</div>
+        <div class="kpi-body">
+          <div class="kpi-value" id="val-category">—</div>
+          <div class="kpi-label">Top Category</div>
+        </div>
+        <div class="kpi-trend neutral">Best Seller</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── SALES TRENDS ─── -->
+  <section class="section" id="sales">
+    <div class="section-header">
+      <h2>📈 Monthly Sales Trend</h2>
+      <span class="section-sub">Revenue & order volume across the year</span>
+    </div>
+    <div class="card chart-card">
+      <div class="chart-wrapper"><canvas id="monthlySalesChart"></canvas></div>
+    </div>
+  </section>
+
+  <!-- ─── GEOGRAPHY ─── -->
+  <section class="section" id="geography">
+    <div class="section-header">
+      <h2>🗺️ Geographic Revenue Distribution</h2>
+      <span class="section-sub">Top cities & states by revenue</span>
+    </div>
+    <div class="two-col">
+      <div class="card chart-card">
+        <div class="chart-label">Top 10 Cities</div>
+        <div class="chart-wrapper"><canvas id="cityRevenueChart"></canvas></div>
+      </div>
+      <div class="card chart-card">
+        <div class="chart-label">Top 10 States</div>
+        <div class="chart-wrapper"><canvas id="stateRevenueChart"></canvas></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── PAYMENTS ─── -->
+  <section class="section" id="payments">
+    <div class="section-header">
+      <h2>💳 Payment Method Analysis</h2>
+      <span class="section-sub">How Indian customers prefer to pay — UPI, COD, Cards & more</span>
+    </div>
+    <div class="two-col">
+      <div class="card chart-card">
+        <div class="chart-wrapper donut-wrapper"><canvas id="paymentDonutChart"></canvas></div>
+      </div>
+      <div class="card payment-details-card">
+        <h3 class="card-title">Payment Breakdown</h3>
+        <div id="paymentList" class="payment-list"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── CATEGORIES ─── -->
+  <section class="section" id="categories">
+    <div class="section-header">
+      <h2>🏷️ Product Category Analysis</h2>
+      <span class="section-sub">Revenue by product category</span>
+    </div>
+    <div class="card chart-card chart-card-tall">
+      <div class="chart-wrapper chart-wrapper-tall"><canvas id="topProductsChart"></canvas></div>
+    </div>
+  </section>
+
+  <!-- ─── CUSTOMERS ─── -->
+  <section class="section" id="customers">
+    <div class="section-header">
+      <h2>👥 Customer Segmentation</h2>
+      <span class="section-sub">Device usage, age groups, and gender insights</span>
+    </div>
+    <div class="three-col">
+      <div class="card chart-card">
+        <div class="chart-label">Device Preference</div>
+        <div class="chart-wrapper donut-wrapper"><canvas id="deviceChart"></canvas></div>
+      </div>
+      <div class="card chart-card">
+        <div class="chart-label">Age Group Orders</div>
+        <div class="chart-wrapper donut-wrapper"><canvas id="ageChart"></canvas></div>
+      </div>
+      <div class="card chart-card">
+        <div class="chart-label">Gender Split</div>
+        <div class="chart-wrapper donut-wrapper"><canvas id="genderChart"></canvas></div>
+      </div>
+    </div>
+
+    <!-- Age Purchase Rate -->
+    <div class="card chart-card" style="margin-top:1rem;">
+      <div class="chart-label">Purchase Rate by Age Group (%)</div>
+      <div class="chart-wrapper" style="height:220px;"><canvas id="ageRateChart"></canvas></div>
+    </div>
+  </section>
+
+  <!-- ─── SPARK PIPELINE ─── -->
+  <section class="section" id="spark">
+    <div class="section-header">
+      <h2>⚡ Apache Spark Pipeline</h2>
+      <span class="section-sub">Big Data processing & Spark MLlib ML pipeline</span>
+    </div>
+
+    <div class="spark-grid">
+      <!-- Pipeline Steps -->
+      <div class="card pipeline-card">
+        <h3 class="card-title">Data Pipeline Architecture</h3>
+        <div class="pipeline-steps">
+          <div class="pipeline-step done"><div class="step-dot"></div><div class="step-content"><strong>Data Ingestion</strong><span>15,500 records loaded via SparkSession.read.csv()</span></div></div>
+          <div class="pipeline-connector"></div>
+          <div class="pipeline-step done"><div class="step-dot"></div><div class="step-content"><strong>Data Cleaning</strong><span>Type casting, null handling, date parsing</span></div></div>
+          <div class="pipeline-connector"></div>
+          <div class="pipeline-step done"><div class="step-dot"></div><div class="step-content"><strong>Feature Engineering</strong><span>Engagement score, discount ratio, age groups, cyclical month encoding</span></div></div>
+          <div class="pipeline-connector"></div>
+          <div class="pipeline-step done"><div class="step-dot"></div><div class="step-content"><strong>SMOTE Balancing</strong><span>Class imbalance corrected (1:1 ratio after SMOTE oversampling)</span></div></div>
+          <div class="pipeline-connector"></div>
+          <div class="pipeline-step done"><div class="step-dot"></div><div class="step-content"><strong>Spark MLlib RF Classifier</strong><span>VectorAssembler → StandardScaler → RandomForestClassifier (100 trees)</span></div></div>
+          <div class="pipeline-connector"></div>
+          <div class="pipeline-step done"><div class="step-dot"></div><div class="step-content"><strong>GridSearchCV Tuning</strong><span>5-fold CV over 24 hyperparameter combinations</span></div></div>
+          <div class="pipeline-connector"></div>
+          <div class="pipeline-step done"><div class="step-dot"></div><div class="step-content"><strong>Flask REST API + Dashboard</strong><span>9 endpoints serving real-time Indian market insights</span></div></div>
+        </div>
+      </div>
+
+      <!-- Tech Stack -->
+      <div class="card tech-card">
+        <h3 class="card-title">Technology Stack</h3>
+        <div class="tech-grid">
+          <div class="tech-item"><div class="tech-logo">⚡</div><div><strong>Apache Spark 3.x</strong><span>Distributed Big Data</span></div></div>
+          <div class="tech-item"><div class="tech-logo">🐍</div><div><strong>PySpark / MLlib</strong><span>ML Pipeline</span></div></div>
+          <div class="tech-item"><div class="tech-logo">🌶️</div><div><strong>Flask REST API</strong><span>9 Endpoints</span></div></div>
+          <div class="tech-item"><div class="tech-logo">🧠</div><div><strong>Random Forest</strong><span>Purchase Predictor</span></div></div>
+          <div class="tech-item"><div class="tech-logo">📊</div><div><strong>Chart.js 4</strong><span>10 Visualisations</span></div></div>
+          <div class="tech-item"><div class="tech-logo">🇮🇳</div><div><strong>Indian Dataset</strong><span>15,500 Records</span></div></div>
+        </div>
+
+        <h3 class="card-title" style="margin-top:1.75rem;">Spark ML Config</h3>
+        <div class="code-block"><pre>SparkSession.builder
+  .appName("Indian E-Commerce Analysis")
+  .config("spark.driver.memory", "2g")
+  .master("local[*]")
+
+Pipeline(stages=[
+  StringIndexer(gender, device, payment, category),
+  VectorAssembler(15 features),
+  StandardScaler(),
+  RandomForestClassifier(
+    numTrees=100, maxDepth=8
+  )
+])
+
+# Scikit-learn Elite Pipeline
+SMOTE(random_state=42)
+GridSearchCV(cv=5, scoring='roc_auc')
+  → Best AUC achieved on Indian dataset</pre></div>
+      </div>
+    </div>
+
+    <!-- Prediction Card -->
+    <div class="card predict-card">
+      <div class="predict-header">
+        <h3 class="card-title">🧠 Live Purchase Prediction — Indian Customer Profile</h3>
+        <span class="model-badge" id="modelBadge">Model Loading…</span>
+      </div>
+      
+      <!-- Autofill Section -->
+      <div class="autofill-container">
+        <label for="customerSearchInput" class="autofill-label">🔍 Autofill from Existing Customer Profile</label>
+        <div class="autofill-row">
+          <input type="text" id="customerSearchInput" placeholder="Enter Customer ID (e.g., CUST02921)" class="form-input autofill-input">
+          <button type="button" id="autofillBtn" class="autofill-btn">Load Profile</button>
+        </div>
+        <div class="autofill-suggestions">
+          <span class="suggest-label">Try ID:</span>
+          <button type="button" class="suggest-btn">CUST02921</button>
+          <button type="button" class="suggest-btn">CUST01683</button>
+          <button type="button" class="suggest-btn">CUST00582</button>
+          <button type="button" class="suggest-btn">CUST01231</button>
+          <button type="button" class="suggest-btn">CUST02182</button>
+        </div>
+      </div>
+
+      <form id="predictForm" class="predict-form">
+        <div class="form-grid">
+          
+          <!-- Column 1: Demographics & Geography -->
+          <div class="form-section">
+            <h4 class="form-section-title">👤 Demographics & Geography</h4>
+            
+            <div class="form-group">
+              <label for="age">Age</label>
+              <div class="slider-val-wrap">
+                <input type="range" id="age" name="age" min="18" max="80" value="28" class="form-slider">
+                <span class="slider-badge" id="age-val">28</span>
+              </div>
+            </div>
+            
+            <div class="form-group">
+              <label for="gender">Gender</label>
+              <select id="gender" name="gender" class="form-select">
+                <option value="Male" selected>Male</option>
+                <option value="Female">Female</option>
+              </select>
+            </div>
+            
+            <div class="form-group">
+              <label for="state">State</label>
+              <select id="state" name="state" class="form-select">
+                <!-- Dynamically loaded -->
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="city">City</label>
+              <select id="city" name="city" class="form-select">
+                <!-- Dynamically loaded -->
+              </select>
+            </div>
+          </div>
+          
+          <!-- Column 2: Cart & Product Details -->
+          <div class="form-section">
+            <h4 class="form-section-title">🛍️ Product & Purchase Details</h4>
+            
+            <div class="form-group">
+              <label for="category">Product Category</label>
+              <select id="category" name="category" class="form-select">
+                <!-- Dynamically loaded -->
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="price">Price (₹)</label>
+              <input type="number" id="price" name="price" min="0" max="100000" value="1499" class="form-input">
+            </div>
+
+            <div class="form-group">
+              <label for="discount_percentage">Discount (%)</label>
+              <div class="slider-val-wrap">
+                <input type="range" id="discount_percentage" name="discount_percentage" min="0" max="90" value="25" class="form-slider">
+                <span class="slider-badge" id="discount-val">25%</span>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="quantity">Quantity</label>
+              <input type="number" id="quantity" name="quantity" min="1" max="20" value="2" class="form-input">
+            </div>
+          </div>
+
+          <!-- Column 3: Session & Behavior -->
+          <div class="form-section">
+            <h4 class="form-section-title">⚡ Session & Behavior</h4>
+
+            <div class="form-group">
+              <label for="rating">Rating Preference</label>
+              <div class="slider-val-wrap">
+                <input type="range" id="rating" name="rating" min="1.0" max="5.0" step="0.1" value="4.2" class="form-slider">
+                <span class="slider-badge" id="rating-val">4.2</span>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="session_duration_mins">Session Duration (Mins)</label>
+              <input type="number" id="session_duration_mins" name="session_duration_mins" min="0.1" max="180" step="0.1" value="18.5" class="form-input">
+            </div>
+
+            <div class="form-group">
+              <label for="pages_viewed">Pages Viewed</label>
+              <input type="number" id="pages_viewed" name="pages_viewed" min="1" max="100" value="12" class="form-input">
+            </div>
+
+            <div class="form-group">
+              <label for="device_type">Device Type</label>
+              <select id="device_type" name="device_type" class="form-select">
+                <!-- Dynamically loaded -->
+              </select>
+            </div>
+          </div>
+
+          <!-- Column 4: Payment & Abandonment -->
+          <div class="form-section">
+            <h4 class="form-section-title">💳 Checkout & Payments</h4>
+
+            <div class="form-group">
+              <label for="payment_method">Payment Method</label>
+              <select id="payment_method" name="payment_method" class="form-select">
+                <!-- Dynamically loaded -->
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="added_to_cart">Added to Cart?</label>
+              <select id="added_to_cart" name="added_to_cart" class="form-select">
+                <option value="1" selected>Yes</option>
+                <option value="0">No</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="cart_abandonment">Cart Abandonment?</label>
+              <select id="cart_abandonment" name="cart_abandonment" class="form-select">
+                <option value="0" selected>No (Will Checkout)</option>
+                <option value="1">Yes (Abandoned Cart)</option>
+              </select>
+            </div>
+          </div>
+
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="predict-btn" id="predictBtn">Run AI Prediction →</button>
+        </div>
+      </form>
+      <div class="predict-result" id="predictResult" style="display:none;"></div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <p>🎓 Big Data Project · Customer Purchase Behavior Analysis · Indian E-Commerce · Apache Spark · PySpark MLlib · Flask · Chart.js</p>
+    <p style="margin-top:.35rem; font-size:.7rem;">Dataset: 15,500 Indian E-Commerce records · 26 Features · Random Forest Classifier</p>
+  </footer>
+</main>
+
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

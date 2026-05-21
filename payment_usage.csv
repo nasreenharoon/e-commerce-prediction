@@ -1,0 +1,8 @@
+payment_method,count,payment_revenue
+UPI,5454,185853996.0
+Credit Card,3063,104192044.0
+Debit Card,2265,83189743.0
+Cash on Delivery,1855,62632536.0
+Net Banking,1621,57524516.0
+EMI,793,28194767.0
+Wallet,449,14075901.0
